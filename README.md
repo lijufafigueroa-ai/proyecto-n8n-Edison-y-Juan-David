@@ -101,7 +101,12 @@ El nodo **Motor** concentra la lógica: lee el estado de la sesión del usuario,
 ![Mis tutorías](docs/capturas/04_mis_tutorias.png.jpeg)
 ![Doble reserva evitada](docs/capturas/05_doble_reserva.png.png)
 ![Hoja TUTORIAS](docs/capturas/06_hoja_tutorias.png.png)
+![Recordatorio automático](docs/capturas/07_recordatorio.png.jpeg)
+![Reporte semanal](docs/capturas/08_reporte.png)
 
 ## Base de datos
 
-Google Sheets compartido: _pegar aquí el enlace_
+Google Sheets compartido: https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=sharing
+
+
+
