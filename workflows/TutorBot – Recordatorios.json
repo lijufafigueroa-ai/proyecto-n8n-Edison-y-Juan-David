@@ -1,0 +1,190 @@
+{
+  "name": "TutorBot – Recordatorios",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c9f7dad1-d9dd-483e-8e76-29ae1dcc028f",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1252990343,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit#gid=1252990343"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "883f54a7-5712-482b-aedf-86a7c8ac6397",
+      "name": "Leer TUTORIAS",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zglJUcerlIKMYLmt",
+          "name": "Google Sheets Tutor Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 838669750,
+          "mode": "list",
+          "cachedResultName": "TUTORES",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit#gid=838669750"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cf5f164a-977a-44ab-9451-4c09314ab64e",
+      "name": "Leer TUTORES",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zglJUcerlIKMYLmt",
+          "name": "Google Sheets Tutor Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const tutorias = $('Leer TUTORIAS').all().map(i => i.json).filter(r => r.id_tutoria);\nconst tutores = $('Leer TUTORES').all().map(i => i.json);\nconst manana = new Date(Date.now() - 5 * 3600 * 1000 + 864e5).toISOString().slice(0, 10);\nconst avisos = [];\nfor (const t of tutorias.filter(t => String(t.fecha) === manana && ['Asignada', 'Confirmada'].includes(t.estado))) {\n  avisos.push({ chat_id: String(t.id_estudiante), texto: `Recordatorio: mañana ${t.fecha} a las ${t.hora} tienes tutoría de ${t.materia} (${t.id_tutoria}).` });\n  const tutor = tutores.find(x => String(x.id_tutor) === String(t.id_tutor));\n  if (tutor?.telegram_chat_id) avisos.push({ chat_id: String(tutor.telegram_chat_id), texto: `Recordatorio: mañana ${t.fecha} a las ${t.hora} das la tutoría ${t.id_tutoria} de ${t.materia}.` });\n}\nreturn avisos.map(a => ({ json: a }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b16d2022-7f57-4e54-b54e-9f4377b6a1d7",
+      "name": "Armar recordatorios"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "22306ce7-ac8c-4f15-8c1c-9f0c64ff3820",
+      "name": "Enviar recordatorio",
+      "webhookId": "64055961-d630-467f-beec-7e87c287e403",
+      "credentials": {
+        "telegramApi": {
+          "id": "HpPByqTzButB2z5o",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Leer TUTORIAS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer TUTORIAS": {
+      "main": [
+        [
+          {
+            "node": "Leer TUTORES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer TUTORES": {
+      "main": [
+        [
+          {
+            "node": "Armar recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Enviar recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "33022a44-27ac-4582-8a7d-4a1480a5bbfc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3e256b0749934687eac149bcbed025b58cedbb4392257c1493fc8555e5773ed9"
+  },
+  "nodeGroups": [],
+  "id": "ihXqIkJzaHTkwEpC",
+  "tags": []
+}

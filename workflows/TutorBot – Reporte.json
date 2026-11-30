@@ -1,0 +1,321 @@
+{
+  "name": "TutorBot – Reporte",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "64348b75-4112-42b2-a831-9be8d8935a6e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1252990343,
+          "mode": "list",
+          "cachedResultName": "TUTORIAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit#gid=1252990343"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "33437ce6-86dd-400e-8516-ce349dda7c64",
+      "name": "Leer TUTORIAS",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zglJUcerlIKMYLmt",
+          "name": "Google Sheets Tutor Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 838669750,
+          "mode": "list",
+          "cachedResultName": "TUTORES",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit#gid=838669750"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -48
+      ],
+      "id": "cc8348f7-a8fa-498c-98a4-1826282e009d",
+      "name": "Leer TUTORES",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zglJUcerlIKMYLmt",
+          "name": "Google Sheets Tutor Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const todas = $('Leer TUTORIAS').all().map(i => i.json).filter(r => r.id_tutoria);\nconst tutores = $('Leer TUTORES').all().map(i => i.json).filter(r => r.id_tutor);\nconst hoy = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);\nconst desde = new Date(Date.now() - 5 * 3600 * 1000 - 7 * 864e5).toISOString().slice(0, 10);\nconst semana = todas.filter(t => String(t.creado_en).slice(0, 10) >= desde);\nconst cuenta = e => semana.filter(t => t.estado === e).length;\nconst porMateria = {};\nsemana.forEach(t => { porMateria[t.materia] = (porMateria[t.materia] || 0) + 1; });\nconst porTutor = tutores.map(tu => `${tu.nombre} ${semana.filter(t => String(t.id_tutor) === String(tu.id_tutor)).length}`).join(', ');\nreturn [{ json: {\n  fecha: hoy,\n  total: semana.length,\n  asignadas: cuenta('Asignada'),\n  confirmadas: cuenta('Confirmada'),\n  finalizadas: cuenta('Finalizada'),\n  canceladas: cuenta('Cancelada'),\n  pendientes: todas.filter(t => t.estado === 'Solicitada').length,\n  detalle: `Por materia: ${Object.entries(porMateria).map(([m, n]) => `${m} ${n}`).join(', ') || 'sin datos'}. Por tutor: ${porTutor}.`\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        -48
+      ],
+      "id": "dc27e306-3844-4db5-9b6c-b80ae5264c60",
+      "name": "Calcular reporte"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0",
+          "mode": "list",
+          "cachedResultName": "TutorBot_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 176724656,
+          "mode": "list",
+          "cachedResultName": "REPORTES",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrpeTjuuhMkyNEE88K11_sHwhi8G2HE0/edit#gid=176724656"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asignadas",
+              "displayName": "asignadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confirmadas",
+              "displayName": "confirmadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "finalizadas",
+              "displayName": "finalizadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canceladas",
+              "displayName": "canceladas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pendientes",
+              "displayName": "pendientes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalle",
+              "displayName": "detalle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -48
+      ],
+      "id": "dd84c661-22c8-4a62-bb8e-13994d14bd28",
+      "name": "Guardar REPORTES",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zglJUcerlIKMYLmt",
+          "name": "Google Sheets Tutor Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8041037377",
+        "text": "=Reporte TutorBot {{ $json.fecha }} (últimos 7 días)\nTotal: {{ $json.total }}\nAsignadas: {{ $json.asignadas }} · Confirmadas: {{ $json.confirmadas }} · Finalizadas: {{ $json.finalizadas }} · Canceladas: {{ $json.canceladas }}\nPendientes sin tutor: {{ $json.pendientes }}\n{{ $json.detalle }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        -48
+      ],
+      "id": "f93ae67d-0acf-4001-8c29-43c039c34914",
+      "name": "Enviar reporte",
+      "webhookId": "788b3204-0a4f-4273-b9bc-274bdfff2284",
+      "credentials": {
+        "telegramApi": {
+          "id": "HpPByqTzButB2z5o",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Leer TUTORIAS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer TUTORIAS": {
+      "main": [
+        [
+          {
+            "node": "Leer TUTORES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer TUTORES": {
+      "main": [
+        [
+          {
+            "node": "Calcular reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular reporte": {
+      "main": [
+        [
+          {
+            "node": "Guardar REPORTES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar REPORTES": {
+      "main": [
+        [
+          {
+            "node": "Enviar reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "77f35af7-72d4-4a35-8b9c-b4f3ba3e4227",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3e256b0749934687eac149bcbed025b58cedbb4392257c1493fc8555e5773ed9"
+  },
+  "nodeGroups": [],
+  "id": "YCJx5uJbN2CM6Hm7",
+  "tags": []
+}
