@@ -110,3 +110,47 @@ Google Sheets compartido: https://docs.google.com/spreadsheets/d/1z9IV863jhdwCrp
 
 
 
+
+---
+
+## Update: Examen 1 – Reporte de tutorías por materia
+
+**Objetivo:** que la coordinación académica vea qué materias concentran más solicitudes de tutoría en la semana, sin revisar los registros uno por uno.
+
+**Cómo se usa:** el coordinador entra al menú principal y elige `4. Coordinación` → `1. Reporte de tutorías por materia`. También puede escribir `/reporte` directamente. Solo los chat id de la lista `COORDINADORES` (nodo **Motor**) ven y pueden usar esta opción; a cualquier otro usuario el `4` le devuelve el menú normal.
+
+### Lógica implementada
+
+| Paso | Nodo | Qué hace |
+| --- | --- | --- |
+| 1 | Motor (Code) | Valida que el `telegram_user` sea coordinador, muestra el menú Coordinación y marca `reporte_materia = true` |
+| 2 | Reporte materia? (Code) | Deja pasar la ejecución solo cuando se pidió el reporte |
+| 3 | Leer TUTORIAS semana (Google Sheets) | Lee la hoja TUTORIAS |
+| 4 | Agrupar por materia (Code) | Filtra la semana actual (lunes a domingo, hora de Bogotá) sin tutorías canceladas, agrupa por la columna `materia` y suma el total |
+| 5 | Enviar reporte materia (Telegram) | Envía el resumen con formato al coordinador |
+
+```
+Motor ──► Reporte materia? ──► Leer TUTORIAS semana ──► Agrupar por materia ──► Enviar reporte materia
+```
+
+**Transformación de arrays:** las filas se filtran (`filter`) por fecha y estado, se consolidan en un objeto acumulador `{ materia: cantidad }` (`forEach`) y se convierten en líneas de texto ordenadas de mayor a menor (`Object.entries` → `sort` → `map`). Las materias que ofrecen los tutores activos aparecen aunque tengan 0 solicitudes, para que coordinación vea también las que no tienen demanda.
+
+### Ejemplo de salida
+
+```
+📚 Resumen de Tutorías por Materia
+Semana del 2026-11-30 al 2026-12-06
+----------------------------
+🧮 Matemáticas: 2
+⚛️ Física: 1
+💻 Programación: 1
+🗄️ Bases de datos: 0
+📊 Estadística: 0
+----------------------------
+📈 TOTAL SEMANA: 4
+```
+
+### Capturas
+
+![Nodos nuevos del reporte](docs/capturas/09_examen_nodos.png)
+![Reporte en Telegram](docs/capturas/10_examen_reporte.png)
