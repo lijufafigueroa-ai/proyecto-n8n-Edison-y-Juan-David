@@ -152,5 +152,7 @@ Semana del 2026-11-30 al 2026-12-06
 
 ### Capturas
 
-![Nodos nuevos del reporte](docs/capturas/09_examen_nodos.png)
-![Reporte en Telegram](docs/capturas/10_examen_reporte.png)
+![Nodos nuevos del reporte en el canvas](docs/capturas/09_examen_nodos.png)
+![Reporte por materia en Telegram](docs/capturas/10_examen_reporte.jpg)
+![Fecha sin tutores: queda pendiente para coordinación](docs/capturas/11_examen_fecha_no_admitida.jpg)
+![Mis tutorías con la nueva solicitud](docs/capturas/12_examen_mis_tutorias.jpg)
